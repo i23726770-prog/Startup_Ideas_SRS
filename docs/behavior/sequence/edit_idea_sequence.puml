@@ -1,0 +1,40 @@
+@startuml Edit_Idea_Sequence
+
+actor "Пользователь" as User
+participant "Интерфейс" as UI
+participant "Контроллер" as Controller
+participant "Сервис идей" as IdeaService
+database "База данных" as DB
+
+User -> UI: Выбирает идею для редактирования
+UI --> User: Отображает форму редактирования
+
+User -> UI: Изменяет данные идеи
+UI -> Controller: PUT /api/ideas/{id}\n(updatedData)
+activate Controller
+
+Controller -> IdeaService: updateIdea(id, updatedData)
+activate IdeaService
+
+IdeaService -> IdeaService: validateIdeaData(updatedData)
+
+alt Данные корректны
+    IdeaService -> DB: UPDATE Ideas\nSET title, description,\nproblem, target_audience, features
+    activate DB
+    DB --> IdeaService: Изменения сохранены
+    deactivate DB
+
+    IdeaService --> Controller: SuccessResponse
+    Controller --> UI: 200 OK
+    UI --> User: Идея успешно обновлена
+
+else Данные некорректны
+    IdeaService --> Controller: ValidationError
+    Controller --> UI: 400 Bad Request
+    UI --> User: Отображает ошибки валидации
+end
+
+deactivate IdeaService
+deactivate Controller
+
+@enduml
