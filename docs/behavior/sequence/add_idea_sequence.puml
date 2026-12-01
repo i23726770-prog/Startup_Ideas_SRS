@@ -1,0 +1,46 @@
+@startuml Add_Idea_Sequence
+
+actor "Пользователь" as User
+participant "Интерфейс" as UI
+participant "Контроллер" as Controller
+participant "Сервис идей" as IdeaService
+database "База данных" as DB
+
+User -> UI: Открывает форму создания идеи
+activate User
+activate UI
+
+UI --> User: Отображает форму
+User -> UI: Вводит данные идеи\n(название, описание, проблема,\nцелевая аудитория, функции)
+
+UI -> Controller: POST /api/ideas\n(ideaData)
+activate Controller
+
+Controller -> IdeaService: createIdea(ideaData)
+activate IdeaService
+
+IdeaService -> IdeaService: validateIdeaData(ideaData)
+
+alt Данные корректны
+    IdeaService -> DB: INSERT INTO Ideas\n(title, description, problem,\ntarget_audience, features, user_id)
+    activate DB
+    DB --> IdeaService: idea_id
+    deactivate DB
+
+    IdeaService --> Controller: SuccessResponse(idea_id)
+    Controller --> UI: 201 Created\n(idea_id, message)
+    UI -> UI: Обновляет список идей
+    UI --> User: Отображает созданную идею
+
+else Данные некорректны
+    IdeaService --> Controller: ValidationError
+    Controller --> UI: 400 Bad Request\n(error_message)
+    UI --> User: Отображает ошибки валидации
+end
+
+deactivate IdeaService
+deactivate Controller
+deactivate UI
+deactivate User
+
+@enduml

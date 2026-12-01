@@ -1,0 +1,29 @@
+@startuml Filter_Ideas_Sequence
+
+actor "Пользователь" as User
+participant "Интерфейс" as UI
+participant "Контроллер идей" as Controller
+participant "Сервис идей" as IdeaService
+database "База данных" as DB
+
+User -> UI: Открывает список идей
+UI -> Controller: GET /api/ideas
+Controller -> IdeaService: getIdeas()
+IdeaService -> DB: SELECT * FROM Ideas
+DB --> IdeaService: Список идей
+IdeaService --> Controller: Список идей
+Controller --> UI: 200 OK (ideas)
+UI --> User: Отображает список идей
+
+User -> UI: Выбирает фильтры\n(категория, статус, приоритет)
+UI -> Controller: GET /api/ideas?filters
+Controller -> IdeaService: filterIdeas(filters)
+
+IdeaService -> DB: SELECT Ideas + Categories\n+ Statuses + Priorities
+DB --> IdeaService: Отфильтрованный список
+
+IdeaService --> Controller: FilteredIdeas
+Controller --> UI: 200 OK (filteredIdeas)
+UI --> User: Отображает результат фильтрации
+
+@enduml

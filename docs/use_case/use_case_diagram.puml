@@ -1,0 +1,64 @@
+@startuml
+left to right direction
+
+actor "Пользователь" as User
+
+rectangle "Startup_Ideas_SRS" {
+
+  usecase "Создание идеи" as CreateIdea
+  usecase "Просмотр списка идей" as ViewIdeas
+  usecase "Просмотр идеи" as ViewIdea
+  usecase "Редактирование идеи" as EditIdea
+  usecase "Удаление идеи" as DeleteIdea
+
+  usecase "Поиск идей" as SearchIdeas
+  usecase "Фильтрация идей" as FilterIdeas
+  usecase "Сортировка идей" as SortIdeas
+
+  usecase "Управление категориями" as ManageCategories
+  usecase "Изменение статуса идеи" as ChangeStatus
+  usecase "Изменение приоритета идеи" as ChangePriority
+
+  usecase "Создание плана реализации" as CreatePlan
+  usecase "Редактирование плана" as EditPlan
+  usecase "Просмотр плана" as ViewPlan
+  usecase "Удаление плана" as DeletePlan
+
+  usecase "Управление целями плана" as ManageGoals
+  usecase "Управление этапами плана" as ManageStages
+
+  usecase "Проверка данных" as ValidateData
+}
+
+CreateIdea .> ValidateData : <<include>>
+EditIdea .> ValidateData : <<include>>
+
+ViewIdeas <.. SearchIdeas : <<extend>>
+ViewIdeas <.. FilterIdeas : <<extend>>
+ViewIdeas <.. SortIdeas : <<extend>>
+
+CreatePlan .> ManageGoals : <<include>>
+CreatePlan .> ManageStages : <<include>>
+
+User -- CreateIdea
+User -- ViewIdeas
+User -- ViewIdea
+User -- EditIdea
+User -- DeleteIdea
+
+User -- SearchIdeas
+User -- FilterIdeas
+User -- SortIdeas
+
+User -- ManageCategories
+User -- ChangeStatus
+User -- ChangePriority
+
+User -- CreatePlan
+User -- EditPlan
+User -- ViewPlan
+User -- DeletePlan
+User -- ManageGoals
+User -- ManageStages
+
+@enduml

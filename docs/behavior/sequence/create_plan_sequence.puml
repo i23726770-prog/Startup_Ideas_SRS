@@ -1,0 +1,46 @@
+@startuml Create_Plan_Sequence
+
+actor "Пользователь" as User
+participant "Интерфейс" as UI
+participant "Контроллер планов" as Controller
+participant "Сервис планов" as PlanService
+database "База данных" as DB
+
+User -> UI: Выбирает создание плана
+UI --> User: Отображает форму плана
+
+User -> UI: Вводит название и описание плана
+UI -> Controller: POST /api/plans (planData)
+activate Controller
+
+Controller -> PlanService: createPlan(planData)
+activate PlanService
+
+PlanService -> PlanService: validatePlanData(planData)
+
+alt Данные корректны
+    PlanService -> DB: INSERT INTO Plans
+    activate DB
+    DB --> PlanService: plan_id
+    deactivate DB
+
+    PlanService -> DB: INSERT INTO PlanGoals
+    DB --> PlanService: Цели сохранены
+
+    PlanService -> DB: INSERT INTO PlanStages
+    DB --> PlanService: Этапы сохранены
+
+    PlanService --> Controller: SuccessResponse(plan_id)
+    Controller --> UI: 201 Created
+    UI --> User: План успешно создан
+
+else Данные некорректны
+    PlanService --> Controller: ValidationError
+    Controller --> UI: 400 Bad Request
+    UI --> User: Отображает ошибки валидации
+end
+
+deactivate PlanService
+deactivate Controller
+
+@enduml
